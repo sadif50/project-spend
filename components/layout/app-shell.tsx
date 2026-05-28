@@ -19,12 +19,13 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ComponentType, ReactNode } from "react";
 
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
+import { CommandPalette } from "@/components/layout/command-palette";
 
 type WorkspaceOption = {
   id: string;
@@ -60,6 +61,7 @@ export function AppShell({ children, workspaces, fallbackWorkspaceId }: AppShell
   const searchParams = useSearchParams();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [commandPaletteOpen, setCommandPaletteOpen] = useState(false);
 
   const workspaceId = searchParams.get("workspaceId") ?? fallbackWorkspaceId;
 
@@ -76,6 +78,59 @@ export function AppShell({ children, workspaces, fallbackWorkspaceId }: AppShell
       };
     });
   }, [pathname, searchParams, workspaceId]);
+
+  const commandItems = useMemo(() => {
+    return [
+      ...links.map((link) => ({
+        id: `route-${link.label.toLowerCase()}`,
+        label: link.label,
+        description: `Go to ${link.label}`,
+        keywords: `navigate ${link.label.toLowerCase()}`,
+        href: link.href,
+      })),
+      {
+        id: "quick-add-expense",
+        label: "Quick Add Expense",
+        description: "Open the expenses page and add a transaction",
+        keywords: "new add expense",
+        href: workspaceId ? `/expenses?workspaceId=${workspaceId}` : "/expenses",
+      },
+      {
+        id: "open-dashboard",
+        label: "Open Dashboard",
+        description: "Jump to the workspace dashboard",
+        keywords: "overview home",
+        href: workspaceId ? `/dashboard?workspaceId=${workspaceId}` : "/dashboard",
+      },
+    ];
+  }, [links, workspaceId]);
+
+  useEffect(() => {
+    function onKeyDown(event: KeyboardEvent) {
+      const isCommand = event.metaKey || event.ctrlKey;
+
+      if (isCommand && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        setCommandPaletteOpen((value) => !value);
+      }
+
+      if (event.key.toLowerCase() === "n" && !isCommand) {
+        const target = event.target as HTMLElement | null;
+        const isTypingInInput =
+          target?.tagName === "INPUT" || target?.tagName === "TEXTAREA" || target?.tagName === "SELECT";
+
+        if (!isTypingInInput) {
+          event.preventDefault();
+          setCommandPaletteOpen(true);
+        }
+      }
+    }
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, []);
 
   return (
     <div className="min-h-screen bg-[radial-gradient(circle_at_0%_0%,rgba(14,165,233,0.09),transparent_42%),radial-gradient(circle_at_100%_0%,rgba(16,185,129,0.08),transparent_30%),rgb(var(--bg))]">
@@ -189,7 +244,13 @@ export function AppShell({ children, workspaces, fallbackWorkspaceId }: AppShell
 
               <div className="hidden w-full max-w-md items-center gap-2 rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--surface-2))] px-3 py-2 md:flex">
                 <CircleDollarSign className="size-4 text-muted" />
-                <span className="text-sm text-muted">Search, jump, or run a command (Ctrl+K)</span>
+                <button
+                  type="button"
+                  onClick={() => setCommandPaletteOpen(true)}
+                  className="w-full text-left text-sm text-muted"
+                >
+                  Search, jump, or run a command (Ctrl+K)
+                </button>
               </div>
 
               <Link
@@ -205,6 +266,8 @@ export function AppShell({ children, workspaces, fallbackWorkspaceId }: AppShell
           <div className="mx-auto w-full max-w-350 flex-1 px-4 py-6 md:px-6 md:py-8">{children}</div>
         </div>
       </div>
+
+      <CommandPalette open={commandPaletteOpen} onOpenChange={setCommandPaletteOpen} commands={commandItems} />
     </div>
   );
 }

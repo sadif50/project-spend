@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { signIn } from "next-auth/react";
 import { useRouter, useSearchParams } from "next/navigation";
+import Link from "next/link";
 import type { FormEvent } from "react";
 
 import { Button } from "@/components/ui/button";
@@ -72,6 +73,13 @@ export function SignInForm() {
       <Button className="w-full" type="submit" disabled={isLoading}>
         {isLoading ? "Signing in..." : "Sign in"}
       </Button>
+
+      <p className="text-center text-sm text-muted">
+        New to Project Spend?{" "}
+        <Link href="/sign-up" className="font-medium text-foreground underline-offset-2 hover:underline">
+          Create an account
+        </Link>
+      </p>
     </form>
   );
 }

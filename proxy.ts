@@ -7,8 +7,10 @@ const protectedRoutes = [
   "/onboarding",
   "/projects",
   "/expenses",
+  "/categories",
   "/budgets",
   "/reports",
+  "/analytics",
   "/settings",
 ];
 
@@ -41,8 +43,10 @@ export const config = {
     "/onboarding/:path*",
     "/projects/:path*",
     "/expenses/:path*",
+    "/categories/:path*",
     "/budgets/:path*",
     "/reports/:path*",
+    "/analytics/:path*",
     "/settings/:path*",
   ],
 };

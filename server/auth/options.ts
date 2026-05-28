@@ -34,8 +34,10 @@ export const authOptions: NextAuthOptions = {
           return null;
         }
 
+        const normalizedEmail = parsed.data.email.toLowerCase();
+
         const user = await prisma.user.findUnique({
-          where: { email: parsed.data.email },
+          where: { email: normalizedEmail },
           select: {
             id: true,
             name: true,

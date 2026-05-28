@@ -18,16 +18,22 @@ export default function Home() {
 
         <div className="mt-8 flex flex-wrap gap-3">
           <Link
-            href="/dashboard"
+            href="/sign-up"
             className="inline-flex h-11 items-center justify-center rounded-xl bg-sky-600 px-6 text-sm font-medium text-white transition-colors hover:bg-sky-500"
           >
-            Open Dashboard
+            Start Free
           </Link>
           <Link
             href="/sign-in"
             className="inline-flex h-11 items-center justify-center rounded-xl bg-zinc-900/5 px-6 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-900/10 dark:bg-zinc-100/10 dark:text-zinc-100 dark:hover:bg-zinc-100/20"
           >
             Sign In
+          </Link>
+          <Link
+            href="/dashboard"
+            className="inline-flex h-11 items-center justify-center rounded-xl border border-zinc-900/15 px-6 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-900/5 dark:border-zinc-100/20 dark:text-zinc-100 dark:hover:bg-zinc-100/10"
+          >
+            View Dashboard
           </Link>
         </div>
 
