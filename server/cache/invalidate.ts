@@ -107,6 +107,20 @@ export function invalidateCategoryMutationFromRoute(args: InvalidateCategoryMuta
 
   revalidatePath("/expenses");
   revalidatePath("/dashboard");
+  revalidatePath("/categories");
+}
+
+export function invalidateCategoryMutationFromAction(args: InvalidateCategoryMutationArgs) {
+  updateTag(cacheTags.categories(args.workspaceId));
+  updateTag(cacheTags.dashboard(args.workspaceId));
+
+  if (args.categoryId) {
+    updateTag(cacheTags.category(args.workspaceId, args.categoryId));
+  }
+
+  revalidatePath("/expenses");
+  revalidatePath("/dashboard");
+  revalidatePath("/categories");
 }
 
 export function invalidateProjectMutationFromRoute(args: InvalidateProjectMutationArgs) {
@@ -119,4 +133,18 @@ export function invalidateProjectMutationFromRoute(args: InvalidateProjectMutati
 
   revalidatePath("/expenses");
   revalidatePath("/dashboard");
+  revalidatePath("/projects");
+}
+
+export function invalidateProjectMutationFromAction(args: InvalidateProjectMutationArgs) {
+  updateTag(cacheTags.projects(args.workspaceId));
+  updateTag(cacheTags.dashboard(args.workspaceId));
+
+  if (args.projectId) {
+    updateTag(cacheTags.project(args.workspaceId, args.projectId));
+  }
+
+  revalidatePath("/expenses");
+  revalidatePath("/dashboard");
+  revalidatePath("/projects");
 }

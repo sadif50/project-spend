@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 
 import { EmptyState } from "@/components/feedback/empty-state";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { prisma } from "@/database/prisma";
+import { createCategoryAction } from "@/modules/categories/server/actions";
 import { resolveWorkspaceIdForUser } from "@/modules/workspaces/server/context";
 import { auth } from "@/server/auth";
 
@@ -46,10 +49,24 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
 
   return (
     <main className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgb(var(--primary))]">Expense Taxonomy</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold text-foreground">Categories</h1>
-        <p className="mt-1 text-sm text-muted">Maintain clean categorization to improve reporting and budget visibility.</p>
+      <header className="space-y-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgb(var(--primary))]">Expense Taxonomy</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-foreground">Categories</h1>
+          <p className="mt-1 text-sm text-muted">Maintain clean categorization to improve reporting and budget visibility.</p>
+        </div>
+
+        <Card>
+          <form action={createCategoryAction} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_10rem_12rem_auto]">
+            <input type="hidden" name="workspaceId" value={workspaceId} />
+            <Input name="name" placeholder="Add category name" minLength={2} maxLength={80} required />
+            <Input name="color" placeholder="Color (optional)" maxLength={32} />
+            <Input name="monthlyLimit" type="number" min={0} step="0.01" placeholder="Monthly limit" />
+            <Button type="submit" className="sm:w-auto">
+              Add Category
+            </Button>
+          </form>
+        </Card>
       </header>
 
       {categories.length ? (

@@ -2,8 +2,11 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 
 import { EmptyState } from "@/components/feedback/empty-state";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { prisma } from "@/database/prisma";
+import { createProjectAction } from "@/modules/projects/server/actions";
 import { resolveWorkspaceIdForUser } from "@/modules/workspaces/server/context";
 import { auth } from "@/server/auth";
 
@@ -44,10 +47,23 @@ export default async function ProjectsPage({ searchParams }: ProjectsPageProps) 
 
   return (
     <main className="space-y-6">
-      <header>
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgb(var(--primary))]">Workspace Projects</p>
-        <h1 className="mt-1 font-display text-3xl font-semibold text-foreground">Projects</h1>
-        <p className="mt-1 text-sm text-muted">Track client/project spend and monitor allocation against budget targets.</p>
+      <header className="space-y-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgb(var(--primary))]">Workspace Projects</p>
+          <h1 className="mt-1 font-display text-3xl font-semibold text-foreground">Projects</h1>
+          <p className="mt-1 text-sm text-muted">Track client/project spend and monitor allocation against budget targets.</p>
+        </div>
+
+        <Card>
+          <form action={createProjectAction} className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_12rem_auto]">
+            <input type="hidden" name="workspaceId" value={workspaceId} />
+            <Input name="name" placeholder="Add project name" minLength={2} maxLength={120} required />
+            <Input name="budget" type="number" min={0} step="0.01" placeholder="Budget (optional)" />
+            <Button type="submit" className="sm:w-auto">
+              Add Project
+            </Button>
+          </form>
+        </Card>
       </header>
 
       {projects.length ? (
