@@ -1,0 +1,356 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum WorkspaceRole {
+  OWNER
+  ADMIN
+  MEMBER
+  VIEWER
+}
+
+enum ProjectStatus {
+  PLANNING
+  ACTIVE
+  ON_HOLD
+  COMPLETED
+  ARCHIVED
+}
+
+enum ExpenseType {
+  EXPENSE
+  INCOME
+  TRANSFER
+}
+
+enum BudgetPeriod {
+  MONTHLY
+  QUARTERLY
+  YEARLY
+  CUSTOM
+}
+
+enum RecurrenceFrequency {
+  WEEKLY
+  MONTHLY
+  YEARLY
+}
+
+enum RecurringStatus {
+  ACTIVE
+  PAUSED
+  ENDED
+}
+
+model User {
+  id                 String            @id @default(cuid())
+  name               String?
+  email              String?           @unique
+  emailVerified      DateTime?
+  image              String?
+  hashedPassword     String?
+  defaultWorkspaceId String?
+
+  defaultWorkspace   Workspace?        @relation("DefaultWorkspace", fields: [defaultWorkspaceId], references: [id], onDelete: SetNull)
+  workspacesOwned    Workspace[]       @relation("WorkspaceOwner")
+  workspaceMemberships WorkspaceMember[]
+  projectsCreated    Project[]         @relation("ProjectCreator")
+  expensesCreated    Expense[]         @relation("ExpenseCreator")
+  attachmentsUploaded Attachment[]     @relation("AttachmentUploader")
+
+  accounts           Account[]
+  sessions           Session[]
+
+  createdAt          DateTime          @default(now())
+  updatedAt          DateTime          @updatedAt
+
+  @@index([defaultWorkspaceId])
+}
+
+model Workspace {
+  id               String            @id @default(cuid())
+  name             String
+  slug             String            @unique
+  kind             String            @default("personal")
+  currency         String            @default("USD")
+  timezone         String            @default("UTC")
+  ownerId          String
+
+  owner            User              @relation("WorkspaceOwner", fields: [ownerId], references: [id], onDelete: Cascade)
+  defaultForUsers  User[]            @relation("DefaultWorkspace")
+  members          WorkspaceMember[]
+  projects         Project[]
+  categories       Category[]
+  expenses         Expense[]
+  budgets          Budget[]
+  recurringExpenses RecurringExpense[]
+  tags             Tag[]
+  attachments      Attachment[]
+
+  createdAt        DateTime          @default(now())
+  updatedAt        DateTime          @updatedAt
+
+  @@unique([ownerId, name])
+  @@index([ownerId])
+}
+
+model WorkspaceMember {
+  id          String        @id @default(cuid())
+  workspaceId String
+  userId      String
+  role        WorkspaceRole @default(MEMBER)
+  invitedAt   DateTime      @default(now())
+  acceptedAt  DateTime?
+
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  user        User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([workspaceId, userId])
+  @@index([userId, role])
+}
+
+model Project {
+  id          String        @id @default(cuid())
+  workspaceId String
+  createdById String
+  name        String
+  description String?
+  status      ProjectStatus @default(ACTIVE)
+  budget      Decimal?      @db.Decimal(14, 2)
+  color       String?
+  icon        String?
+  startDate   DateTime?
+  endDate     DateTime?
+  archivedAt  DateTime?
+
+  workspace   Workspace     @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  createdBy   User          @relation("ProjectCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  expenses    Expense[]
+  budgets     Budget[]
+  recurringExpenses RecurringExpense[]
+
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  @@unique([workspaceId, name])
+  @@index([workspaceId, status])
+  @@index([workspaceId, startDate])
+}
+
+model Category {
+  id          String      @id @default(cuid())
+  workspaceId String
+  parentId    String?
+  name        String
+  slug        String
+  color       String?
+  icon        String?
+  monthlyLimit Decimal?   @db.Decimal(14, 2)
+  archivedAt  DateTime?
+
+  workspace   Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  parent      Category?   @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children    Category[]  @relation("CategoryTree")
+  expenses    Expense[]
+  budgets     Budget[]
+  recurringExpenses RecurringExpense[]
+
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+
+  @@unique([workspaceId, slug])
+  @@unique([workspaceId, name, parentId])
+  @@index([workspaceId, parentId])
+}
+
+model Expense {
+  id                String      @id @default(cuid())
+  workspaceId       String
+  categoryId        String?
+  projectId         String?
+  createdById       String
+  recurringExpenseId String?
+
+  title             String
+  amount            Decimal     @db.Decimal(14, 2)
+  currency          String      @default("USD")
+  type              ExpenseType @default(EXPENSE)
+  paymentMethod     String?
+  date              DateTime
+  notes             String?
+  tagsText          String[]
+  isRecurring       Boolean     @default(false)
+
+  workspace         Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  category          Category?   @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  project           Project?    @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  createdBy         User        @relation("ExpenseCreator", fields: [createdById], references: [id], onDelete: Cascade)
+  recurringExpense  RecurringExpense? @relation(fields: [recurringExpenseId], references: [id], onDelete: SetNull)
+
+  attachments       Attachment[]
+  tagLinks          ExpenseTag[]
+
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  @@index([workspaceId, date(sort: Desc)])
+  @@index([workspaceId, categoryId, date(sort: Desc)])
+  @@index([workspaceId, projectId, date(sort: Desc)])
+  @@index([workspaceId, type, date(sort: Desc)])
+  @@index([createdById])
+}
+
+model Budget {
+  id          String       @id @default(cuid())
+  workspaceId String
+  categoryId  String?
+  projectId   String?
+
+  name        String
+  period      BudgetPeriod @default(MONTHLY)
+  amount      Decimal      @db.Decimal(14, 2)
+  startsAt    DateTime
+  endsAt      DateTime?
+  alertPercent Int         @default(80)
+
+  workspace   Workspace    @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  category    Category?    @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  project     Project?     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime     @updatedAt
+
+  @@index([workspaceId, period, startsAt])
+  @@index([workspaceId, categoryId])
+  @@index([workspaceId, projectId])
+}
+
+model RecurringExpense {
+  id           String              @id @default(cuid())
+  workspaceId  String
+  categoryId   String?
+  projectId    String?
+
+  title        String
+  amount       Decimal             @db.Decimal(14, 2)
+  currency     String              @default("USD")
+  type         ExpenseType         @default(EXPENSE)
+  paymentMethod String?
+  notes        String?
+
+  frequency    RecurrenceFrequency
+  interval     Int                 @default(1)
+  dayOfWeek    Int?
+  dayOfMonth   Int?
+  monthOfYear  Int?
+  timezone     String              @default("UTC")
+
+  startDate    DateTime
+  endDate      DateTime?
+  nextRunAt    DateTime
+  lastRunAt    DateTime?
+  status       RecurringStatus     @default(ACTIVE)
+  autoGenerate Boolean             @default(true)
+
+  workspace    Workspace           @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  category     Category?           @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  project      Project?            @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  generatedExpenses Expense[]
+
+  createdAt    DateTime            @default(now())
+  updatedAt    DateTime            @updatedAt
+
+  @@index([workspaceId, nextRunAt, status])
+}
+
+model Attachment {
+  id           String      @id @default(cuid())
+  workspaceId  String
+  expenseId    String
+  uploadedById String?
+
+  fileName     String
+  mimeType     String
+  sizeBytes    Int
+  storageKey   String
+  storageProvider String
+  url          String?
+
+  workspace    Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  expense      Expense     @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  uploadedBy   User?       @relation("AttachmentUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  createdAt    DateTime    @default(now())
+
+  @@index([workspaceId, expenseId])
+  @@index([workspaceId, createdAt(sort: Desc)])
+}
+
+model Tag {
+  id           String      @id @default(cuid())
+  workspaceId  String
+  label        String
+  color        String?
+
+  workspace    Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  expenseLinks ExpenseTag[]
+
+  createdAt    DateTime    @default(now())
+
+  @@unique([workspaceId, label])
+}
+
+model ExpenseTag {
+  expenseId    String
+  tagId        String
+  createdAt    DateTime  @default(now())
+
+  expense      Expense   @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  tag          Tag       @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([expenseId, tagId])
+  @@index([tagId])
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}

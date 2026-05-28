@@ -1,36 +1,88 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Project Spend
 
-## Getting Started
+A modern, full-stack expense tracking SaaS for both personal finance and project/client-based expense operations.
 
-First, run the development server:
+## Stack
+
+- Next.js 16 (App Router)
+- TypeScript
+- PostgreSQL + Prisma ORM
+- Auth.js (NextAuth) + Prisma Adapter
+- Tailwind CSS
+- Zod + React Hook Form
+- TanStack Table + Recharts
+- UploadThing / S3-ready attachment architecture
+
+## Quick Start
+
+1. Install dependencies.
+
+```bash
+npm install
+```
+
+1. Create an environment file.
+
+```bash
+cp .env.example .env
+```
+
+1. Set `DATABASE_URL`, `NEXTAUTH_SECRET`, and related credentials.
+
+1. Generate Prisma client.
+
+```bash
+npm run db:generate
+```
+
+1. Run migrations (or push schema in local dev).
+
+```bash
+npm run db:migrate
+# or
+npm run db:push
+```
+
+1. Start development server.
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Core Paths
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+- Prisma schema: `prisma/schema.prisma`
+- Auth config: `server/auth/options.ts`
+- Route protection: `proxy.ts`
+- Env validation: `server/env.ts`
+- Architecture blueprint: `docs/expense-saas-blueprint.md`
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Feature Architecture
 
-## Learn More
+Each feature in `modules/*` follows:
 
-To learn more about Next.js, take a look at the following resources:
+- `components/`
+- `server/`
+- `schemas/`
+- `types/`
+- `hooks/`
+- `validations/`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+This keeps mutation/query logic close to each domain while preserving strict boundaries.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## Scripts
 
-## Deploy on Vercel
+- `npm run dev`
+- `npm run build`
+- `npm run start`
+- `npm run lint`
+- `npm run db:generate`
+- `npm run db:migrate`
+- `npm run db:push`
+- `npm run db:studio`
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Notes
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- Credentials auth is scaffolded and OAuth-ready.
+- Use Server Actions for mutations and Route Handlers for integrations/exports.
+- Add robust workspace authorization checks in every module service before production rollout.

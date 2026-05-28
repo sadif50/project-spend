@@ -1,0 +1,149 @@
+import { redirect } from "next/navigation";
+
+import { SpendingTrendChart } from "@/components/dashboard/spending-trend-chart";
+import { Card } from "@/components/ui/card";
+import { getDashboardOverview } from "@/modules/dashboard/server/get-dashboard-overview";
+import { resolveWorkspaceIdForUser } from "@/modules/workspaces/server/context";
+import { auth } from "@/server/auth";
+
+export default async function DashboardPage() {
+  const session = await auth();
+
+  if (!session?.user) {
+    redirect("/sign-in");
+  }
+
+  const workspaceId = await resolveWorkspaceIdForUser(session.user.id, session.user.defaultWorkspaceId);
+  if (!workspaceId) {
+    redirect("/onboarding");
+  }
+
+  const dashboard = await getDashboardOverview(workspaceId);
+
+  const stats = [
+    { label: "Total Income", value: formatMoney(dashboard.summary.totalIncome), tone: "text-sky-600" },
+    { label: "Total Expense", value: formatMoney(dashboard.summary.totalExpense), tone: "text-rose-600" },
+    { label: "Savings", value: formatMoney(dashboard.summary.savings), tone: "text-emerald-600" },
+    {
+      label: "Budget Used",
+      value: `${Math.round(dashboard.summary.budgetUsedPercent)}%`,
+      tone: "text-amber-600",
+    },
+  ];
+
+  return (
+    <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+      <header className="flex flex-col gap-2">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-600">Workspace Overview</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Finance Operating System</h1>
+        <p className="text-sm text-zinc-600 dark:text-zinc-300">
+          Track personal and project finances in one place, with clear budgets, trends, and actionable insights.
+        </p>
+      </header>
+
+      <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        {stats.map((stat) => (
+          <Card key={stat.label}>
+            <p className="text-sm text-zinc-500">{stat.label}</p>
+            <p className={`mt-2 text-2xl font-semibold ${stat.tone}`}>{stat.value}</p>
+          </Card>
+        ))}
+      </section>
+
+      <section className="grid gap-4 lg:grid-cols-3">
+        <Card className="lg:col-span-2">
+          <div className="mb-3">
+            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Monthly Trend</h2>
+            <p className="text-sm text-zinc-500">Income vs expense by month</p>
+          </div>
+          <SpendingTrendChart data={dashboard.trend} />
+        </Card>
+
+        <Card>
+          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Budget Alerts</h2>
+          <div className="mt-4 space-y-3">
+            {dashboard.budgetAlerts.length ? (
+              dashboard.budgetAlerts.map((alert) => (
+                <AlertItem key={alert.label} label={alert.label} spent={alert.spentPercent} />
+              ))
+            ) : (
+              <p className="text-sm text-zinc-500">No active budgets yet.</p>
+            )}
+          </div>
+        </Card>
+      </section>
+
+      <section>
+        <Card>
+          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Recent Transactions</h2>
+          <div className="mt-4 space-y-3">
+            {dashboard.recentTransactions.length ? (
+              dashboard.recentTransactions.map((item) => (
+                <div key={item.id} className="flex items-center justify-between gap-4 text-sm">
+                  <div>
+                    <p className="font-medium text-zinc-900 dark:text-zinc-100">{item.title}</p>
+                    <p className="text-zinc-500">{new Date(item.date).toLocaleDateString()}</p>
+                  </div>
+                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">{formatMoney(item.amount, item.currency)}</p>
+                </div>
+              ))
+            ) : (
+              <p className="text-sm text-zinc-500">No transactions found.</p>
+            )}
+          </div>
+        </Card>
+      </section>
+    </main>
+  );
+}
+
+function formatMoney(amount: number, currency = "USD") {
+  try {
+    return new Intl.NumberFormat(undefined, {
+      style: "currency",
+      currency,
+      maximumFractionDigits: 2,
+    }).format(amount);
+  } catch {
+    return `${currency} ${amount.toFixed(2)}`;
+  }
+}
+
+function AlertItem({ label, spent }: { label: string; spent: number }) {
+  const widths = [
+    "w-0",
+    "w-[5%]",
+    "w-[10%]",
+    "w-[15%]",
+    "w-[20%]",
+    "w-[25%]",
+    "w-[30%]",
+    "w-[35%]",
+    "w-[40%]",
+    "w-[45%]",
+    "w-[50%]",
+    "w-[55%]",
+    "w-[60%]",
+    "w-[65%]",
+    "w-[70%]",
+    "w-[75%]",
+    "w-[80%]",
+    "w-[85%]",
+    "w-[90%]",
+    "w-[95%]",
+    "w-full",
+  ];
+  const widthClass = widths[Math.min(Math.max(Math.round(spent / 5), 0), 20)] ?? "w-full";
+
+  return (
+    <div>
+      <div className="mb-1 flex items-center justify-between text-sm">
+        <span className="text-zinc-600 dark:text-zinc-300">{label}</span>
+        <span className="font-medium text-zinc-900 dark:text-zinc-100">{spent}%</span>
+      </div>
+      <div className="h-2 overflow-hidden rounded-full bg-zinc-900/10 dark:bg-zinc-100/10">
+        <div className={`${spent > 90 ? "bg-rose-500" : "bg-sky-500"} ${widthClass} h-full`} />
+      </div>
+    </div>
+  );
+}

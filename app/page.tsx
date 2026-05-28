@@ -1,65 +1,49 @@
-import Image from "next/image";
+import Link from "next/link";
+
+import { Card } from "@/components/ui/card";
 
 export default function Home() {
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
-        </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+    <main className="relative overflow-hidden">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-128 bg-[radial-gradient(circle_at_15%_20%,rgba(14,165,233,0.22),transparent_50%),radial-gradient(circle_at_85%_10%,rgba(16,185,129,0.18),transparent_45%),linear-gradient(to_bottom,rgba(255,255,255,0.95),transparent_75%)] dark:bg-[radial-gradient(circle_at_20%_10%,rgba(56,189,248,0.2),transparent_45%),radial-gradient(circle_at_80%_0%,rgba(16,185,129,0.2),transparent_40%),linear-gradient(to_bottom,rgba(9,9,11,0.95),transparent_80%)]" />
+
+      <section className="relative mx-auto flex min-h-[78vh] w-full max-w-7xl flex-col justify-center px-6 py-16">
+        <p className="mb-4 text-xs font-semibold uppercase tracking-[0.16em] text-sky-600">Expense Tracking SaaS</p>
+        <h1 className="max-w-4xl font-display text-4xl font-semibold tracking-tight text-zinc-950 sm:text-6xl dark:text-zinc-100">
+          A modern finance operating system for personal and project spending.
+        </h1>
+        <p className="mt-5 max-w-2xl text-base leading-7 text-zinc-600 dark:text-zinc-300">
+          Track income and expenses, organize by workspace and project, control budgets, and unlock decision-ready analytics from one professional dashboard.
+        </p>
+
+        <div className="mt-8 flex flex-wrap gap-3">
+          <Link
+            href="/dashboard"
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-sky-600 px-6 text-sm font-medium text-white transition-colors hover:bg-sky-500"
           >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
+            Open Dashboard
+          </Link>
+          <Link
+            href="/sign-in"
+            className="inline-flex h-11 items-center justify-center rounded-xl bg-zinc-900/5 px-6 text-sm font-medium text-zinc-900 transition-colors hover:bg-zinc-900/10 dark:bg-zinc-100/10 dark:text-zinc-100 dark:hover:bg-zinc-100/20"
           >
-            Documentation
-          </a>
+            Sign In
+          </Link>
         </div>
-      </main>
-    </div>
+
+        <div className="mt-12 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          {[
+            "Workspace-centric financial architecture",
+            "Project budgets and spend visibility",
+            "Recurring expense automation strategy",
+            "Analytics and export-ready reporting",
+          ].map((item) => (
+            <Card key={item} className="border-zinc-900/10 bg-white/65 dark:border-zinc-100/10 dark:bg-zinc-950/40">
+              <p className="text-sm text-zinc-700 dark:text-zinc-300">{item}</p>
+            </Card>
+          ))}
+        </div>
+      </section>
+    </main>
   );
 }
