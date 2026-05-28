@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 
+import { CategoryCard } from "@/components/categories/category-card";
 import { EmptyState } from "@/components/feedback/empty-state";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -72,31 +73,17 @@ export default async function CategoriesPage({ searchParams }: CategoriesPagePro
       {categories.length ? (
         <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {categories.map((category) => (
-            <Card key={category.id}>
-              <div className="flex items-center gap-3">
-                <span className="size-3 rounded-full bg-[rgb(var(--primary))]" aria-hidden />
-                <h2 className="text-lg font-semibold text-foreground">{category.name}</h2>
-              </div>
-
-              <div className="mt-4 grid grid-cols-2 gap-3 text-sm">
-                <div>
-                  <p className="text-muted">Color</p>
-                  <p className="font-semibold text-foreground">{category.color ?? "Default"}</p>
-                </div>
-                <div>
-                  <p className="text-muted">Monthly limit</p>
-                  <p className="font-semibold text-foreground">
-                    {category.monthlyLimit
-                      ? Number(category.monthlyLimit).toLocaleString(undefined, { maximumFractionDigits: 2 })
-                      : "None"}
-                  </p>
-                </div>
-                <div>
-                  <p className="text-muted">Linked expenses</p>
-                  <p className="font-semibold text-foreground">{category._count.expenses}</p>
-                </div>
-              </div>
-            </Card>
+            <CategoryCard
+              key={category.id}
+              workspaceId={workspaceId}
+              category={{
+                id: category.id,
+                name: category.name,
+                color: category.color,
+                monthlyLimit: category.monthlyLimit !== null ? Number(category.monthlyLimit) : null,
+                expenseCount: category._count.expenses,
+              }}
+            />
           ))}
         </section>
       ) : (

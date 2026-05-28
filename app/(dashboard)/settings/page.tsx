@@ -1,8 +1,11 @@
 import { redirect } from "next/navigation";
 
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
 import { prisma } from "@/database/prisma";
 import { resolveWorkspaceIdForUser } from "@/modules/workspaces/server/context";
+import { updateWorkspaceAction } from "@/modules/workspaces/server/settings-actions";
 import { auth } from "@/server/auth";
 
 type SettingsPageProps = {
@@ -89,6 +92,46 @@ export default async function SettingsPage({ searchParams }: SettingsPageProps) 
           </dl>
         </Card>
       </section>
+
+      <Card>
+        <h2 className="mb-4 text-lg font-semibold text-foreground">Edit Workspace</h2>
+        <form action={updateWorkspaceAction} className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+          <input type="hidden" name="workspaceId" value={workspaceId} />
+          <div className="space-y-1">
+            <label className="text-xs text-muted" htmlFor="ws-name">
+              Name
+            </label>
+            <Input id="ws-name" name="name" defaultValue={workspace.name} minLength={2} maxLength={120} required />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs text-muted" htmlFor="ws-currency">
+              Currency
+            </label>
+            <Input
+              id="ws-currency"
+              name="currency"
+              defaultValue={workspace.currency}
+              maxLength={3}
+              placeholder="USD"
+              required
+            />
+          </div>
+          <div className="space-y-1">
+            <label className="text-xs text-muted" htmlFor="ws-timezone">
+              Timezone
+            </label>
+            <Input
+              id="ws-timezone"
+              name="timezone"
+              defaultValue={workspace.timezone}
+              placeholder="UTC"
+            />
+          </div>
+          <div className="sm:col-span-2 lg:col-span-3">
+            <Button type="submit">Save changes</Button>
+          </div>
+        </form>
+      </Card>
     </main>
   );
 }

@@ -99,3 +99,64 @@ export async function createCategoryAction(formData: FormData) {
 
   redirect(`/categories?workspaceId=${resolvedWorkspaceId}`);
 }
+
+export async function updateCategoryAction(formData: FormData) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/sign-in");
+
+  const workspaceId = formData.get("workspaceId") as string | null;
+  const id = formData.get("id") as string | null;
+  if (!workspaceId || !id) return;
+
+  const resolvedWorkspaceId = await resolveWorkspaceIdForUser(session.user.id, workspaceId);
+  if (!resolvedWorkspaceId) redirect("/onboarding");
+
+  const existing = await prisma.category.findUnique({
+    where: { id },
+    select: { id: true, workspaceId: true },
+  });
+  if (!existing || existing.workspaceId !== resolvedWorkspaceId) {
+    redirect(`/categories?workspaceId=${resolvedWorkspaceId}`);
+  }
+
+  const nameValue = formData.get("name");
+  const name = typeof nameValue === "string" ? nameValue.trim() : "";
+  if (name.length < 2 || name.length > 80) redirect(`/categories?workspaceId=${resolvedWorkspaceId}`);
+
+  const colorValue = formData.get("color");
+  const color = typeof colorValue === "string" && colorValue.trim().length ? colorValue.trim() : null;
+  const monthlyLimit = toOptionalNumber(formData.get("monthlyLimit"));
+
+  await prisma.category.update({
+    where: { id },
+    data: { name, color, monthlyLimit: monthlyLimit ?? null },
+  });
+
+  invalidateCategoryMutationFromAction({ workspaceId: resolvedWorkspaceId, categoryId: id });
+  redirect(`/categories?workspaceId=${resolvedWorkspaceId}`);
+}
+
+export async function archiveCategoryAction(formData: FormData) {
+  const session = await auth();
+  if (!session?.user?.id) redirect("/sign-in");
+
+  const workspaceId = formData.get("workspaceId") as string | null;
+  const id = formData.get("id") as string | null;
+  if (!workspaceId || !id) return;
+
+  const resolvedWorkspaceId = await resolveWorkspaceIdForUser(session.user.id, workspaceId);
+  if (!resolvedWorkspaceId) redirect("/onboarding");
+
+  const existing = await prisma.category.findUnique({
+    where: { id },
+    select: { id: true, workspaceId: true },
+  });
+  if (!existing || existing.workspaceId !== resolvedWorkspaceId) {
+    redirect(`/categories?workspaceId=${resolvedWorkspaceId}`);
+  }
+
+  await prisma.category.update({ where: { id }, data: { archivedAt: new Date() } });
+
+  invalidateCategoryMutationFromAction({ workspaceId: resolvedWorkspaceId, categoryId: id });
+  redirect(`/categories?workspaceId=${resolvedWorkspaceId}`);
+}

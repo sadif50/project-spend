@@ -80,6 +80,24 @@ export function invalidateExpenseMutationFromAction(args: InvalidateExpenseMutat
   revalidatePath("/dashboard");
 }
 
+export function invalidateBudgetMutationFromAction(args: InvalidateBudgetMutationArgs) {
+  updateTag(cacheTags.budgets(args.workspaceId));
+  updateTag(cacheTags.dashboard(args.workspaceId));
+
+  if (args.projectId) {
+    updateTag(cacheTags.project(args.workspaceId, args.projectId));
+    updateTag(cacheTags.projects(args.workspaceId));
+  }
+
+  if (args.categoryId) {
+    updateTag(cacheTags.category(args.workspaceId, args.categoryId));
+    updateTag(cacheTags.categories(args.workspaceId));
+  }
+
+  revalidatePath("/dashboard");
+  revalidatePath("/budgets");
+}
+
 export function invalidateBudgetMutationFromRoute(args: InvalidateBudgetMutationArgs) {
   revalidateTag(cacheTags.budgets(args.workspaceId), "max");
   revalidateTag(cacheTags.dashboard(args.workspaceId), "max");

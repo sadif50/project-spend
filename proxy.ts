@@ -12,6 +12,7 @@ const protectedRoutes = [
   "/reports",
   "/analytics",
   "/settings",
+  "/recurring",
 ];
 
 export async function proxy(request: NextRequest) {
@@ -48,5 +49,6 @@ export const config = {
     "/reports/:path*",
     "/analytics/:path*",
     "/settings/:path*",
+    "/recurring/:path*",
   ],
 };
