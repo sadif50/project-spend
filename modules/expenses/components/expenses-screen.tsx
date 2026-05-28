@@ -13,6 +13,7 @@ import {
 
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { FilterBar } from "@/components/expenses/filter-bar";
 import { Input } from "@/components/ui/input";
 import { useDebounce } from "@/hooks/use-debounce";
 
@@ -326,11 +327,11 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
   }
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+    <main className="space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-3xl font-semibold text-zinc-900 dark:text-zinc-100">Expenses</h1>
-          <p className="mt-1 text-sm text-zinc-600 dark:text-zinc-300">
+          <h1 className="font-display text-3xl font-semibold text-foreground">Expenses</h1>
+          <p className="mt-1 text-sm text-muted">
             Track transactions, filter quickly, and export monthly reports.
           </p>
         </div>
@@ -338,13 +339,13 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
         <div className="flex items-center gap-2">
           <a
             href={`/api/reports/csv?workspaceId=${workspaceId}`}
-            className="inline-flex h-10 items-center rounded-xl bg-zinc-900/5 px-4 text-sm font-medium text-zinc-900 hover:bg-zinc-900/10 dark:bg-zinc-100/10 dark:text-zinc-100"
+            className="inline-flex h-10 items-center rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--surface-2))] px-4 text-sm font-medium text-foreground hover:bg-surface"
           >
             Export CSV
           </a>
           <a
             href={`/api/reports/pdf?workspaceId=${workspaceId}`}
-            className="inline-flex h-10 items-center rounded-xl bg-zinc-900/5 px-4 text-sm font-medium text-zinc-900 hover:bg-zinc-900/10 dark:bg-zinc-100/10 dark:text-zinc-100"
+            className="inline-flex h-10 items-center rounded-xl border border-[rgb(var(--border))] bg-[rgb(var(--surface-2))] px-4 text-sm font-medium text-foreground hover:bg-surface"
           >
             Export PDF
           </a>
@@ -352,7 +353,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
       </header>
 
       <Card>
-        <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Add Expense</h2>
+        <h2 className="text-lg font-semibold text-foreground">Add Expense</h2>
         <form className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4" onSubmit={onCreateExpense}>
           <Input
             placeholder="Title"
@@ -378,7 +379,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
           />
           <select
             aria-label="Expense type"
-            className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
+            className="h-11 rounded-xl border border-[rgb(var(--border))] bg-surface px-3 text-sm text-foreground"
             value={draft.type}
             onChange={(event) =>
               setDraft((value) => ({ ...value, type: event.target.value as ExpenseRecord["type"] }))
@@ -390,7 +391,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
           </select>
           <select
             aria-label="Expense category"
-            className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
+            className="h-11 rounded-xl border border-[rgb(var(--border))] bg-surface px-3 text-sm text-foreground"
             value={draft.categoryId}
             onChange={(event) => setDraft((value) => ({ ...value, categoryId: event.target.value }))}
           >
@@ -403,7 +404,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
           </select>
           <select
             aria-label="Expense project"
-            className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
+            className="h-11 rounded-xl border border-[rgb(var(--border))] bg-surface px-3 text-sm text-foreground"
             value={draft.projectId}
             onChange={(event) => setDraft((value) => ({ ...value, projectId: event.target.value }))}
           >
@@ -440,58 +441,30 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
       </Card>
 
       <Card>
-        <div className="grid gap-3 md:grid-cols-2 lg:grid-cols-4">
-          <Input placeholder="Search title or notes" value={search} onChange={(event) => setSearch(event.target.value)} />
-          <select
-            aria-label="Filter by expense type"
-            className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
-            value={typeFilter}
-            onChange={(event) => setTypeFilter(event.target.value as typeof typeFilter)}
-          >
-            <option value="ALL">All types</option>
-            <option value="EXPENSE">Expense</option>
-            <option value="INCOME">Income</option>
-            <option value="TRANSFER">Transfer</option>
-          </select>
-          <select
-            aria-label="Filter by category"
-            className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
-            value={categoryFilter}
-            onChange={(event) => setCategoryFilter(event.target.value)}
-          >
-            <option value="">All categories</option>
-            {categories.map((category) => (
-              <option key={category.id} value={category.id}>
-                {category.name}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Filter by project"
-            className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
-            value={projectFilter}
-            onChange={(event) => setProjectFilter(event.target.value)}
-          >
-            <option value="">All projects</option>
-            {projects.map((project) => (
-              <option key={project.id} value={project.id}>
-                {project.name}
-              </option>
-            ))}
-          </select>
-        </div>
+        <FilterBar
+          search={search}
+          onSearchChange={setSearch}
+          typeFilter={typeFilter}
+          onTypeFilterChange={setTypeFilter}
+          categoryFilter={categoryFilter}
+          onCategoryFilterChange={setCategoryFilter}
+          projectFilter={projectFilter}
+          onProjectFilterChange={setProjectFilter}
+          categories={categories}
+          projects={projects}
+        />
 
         <div className="mt-4 overflow-x-auto">
           <table className="w-full min-w-190 border-collapse text-left text-sm">
             <thead>
               {table.getHeaderGroups().map((headerGroup) => (
-                <tr key={headerGroup.id} className="border-b border-zinc-900/10 dark:border-zinc-100/10">
+                <tr key={headerGroup.id} className="border-b border-[rgb(var(--border))]">
                   {headerGroup.headers.map((header) => {
                     const canSort = header.column.getCanSort();
                     const sorted = header.column.getIsSorted();
 
                     return (
-                      <th key={header.id} className="py-3 pr-4 font-medium text-zinc-600 dark:text-zinc-300">
+                      <th key={header.id} className="py-3 pr-4 font-medium text-muted">
                         {canSort ? (
                           <button
                             type="button"
@@ -513,15 +486,15 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
             <tbody>
               {isLoading ? (
                 <tr>
-                  <td className="py-6 text-zinc-500" colSpan={7}>
+                  <td className="py-6 text-muted" colSpan={7}>
                     Loading expenses...
                   </td>
                 </tr>
               ) : table.getRowModel().rows.length ? (
                 table.getRowModel().rows.map((row) => (
-                  <tr key={row.id} className="border-b border-zinc-900/5 dark:border-zinc-100/10">
+                  <tr key={row.id} className="border-b border-[rgb(var(--border))/0.6]">
                     {row.getVisibleCells().map((cell) => (
-                      <td key={cell.id} className="py-3 pr-4 text-zinc-800 dark:text-zinc-100">
+                      <td key={cell.id} className="py-3 pr-4 text-foreground">
                         {flexRender(cell.column.columnDef.cell, cell.getContext())}
                       </td>
                     ))}
@@ -529,7 +502,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
                 ))
               ) : (
                 <tr>
-                  <td className="py-6 text-zinc-500" colSpan={7}>
+                  <td className="py-6 text-muted" colSpan={7}>
                     No expenses found.
                   </td>
                 </tr>
@@ -538,7 +511,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
           </table>
         </div>
 
-        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-zinc-600 dark:text-zinc-300">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3 text-sm text-muted">
           <p>
             Showing page {page} of {totalPages} ({total} total records)
           </p>
@@ -560,7 +533,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
 
       {editing ? (
         <Card>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Edit Expense</h2>
+          <h2 className="text-lg font-semibold text-foreground">Edit Expense</h2>
           <form className="mt-4 grid gap-3 md:grid-cols-2 lg:grid-cols-4" onSubmit={onUpdateExpense}>
             <Input
               value={editing.title}
@@ -587,7 +560,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
             />
             <select
               aria-label="Edit expense type"
-              className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
+              className="h-11 rounded-xl border border-[rgb(var(--border))] bg-surface px-3 text-sm text-foreground"
               value={editing.type}
               onChange={(event) =>
                 setEditing((value) =>
@@ -601,7 +574,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
             </select>
             <select
               aria-label="Edit expense category"
-              className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
+              className="h-11 rounded-xl border border-[rgb(var(--border))] bg-surface px-3 text-sm text-foreground"
               value={editing.categoryId ?? ""}
               onChange={(event) =>
                 setEditing((value) => (value ? { ...value, categoryId: event.target.value || null } : value))
@@ -616,7 +589,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
             </select>
             <select
               aria-label="Edit expense project"
-              className="h-11 rounded-xl border border-zinc-900/10 bg-white px-3 text-sm text-zinc-900 dark:border-zinc-100/10 dark:bg-zinc-950 dark:text-zinc-100"
+              className="h-11 rounded-xl border border-[rgb(var(--border))] bg-surface px-3 text-sm text-foreground"
               value={editing.projectId ?? ""}
               onChange={(event) =>
                 setEditing((value) => (value ? { ...value, projectId: event.target.value || null } : value))
@@ -662,7 +635,7 @@ export function ExpensesScreen({ workspaceId, categories, projects }: ExpensesSc
         </Card>
       ) : null}
 
-      {error ? <p className="text-sm text-rose-500">{error}</p> : null}
+      {error ? <p className="text-sm text-[rgb(var(--danger))]">{error}</p> : null}
     </main>
   );
 }

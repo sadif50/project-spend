@@ -1,19 +1,28 @@
 import { redirect } from "next/navigation";
 
+import { ChartCard } from "@/components/dashboard/chart-card";
 import { SpendingTrendChart } from "@/components/dashboard/spending-trend-chart";
-import { Card } from "@/components/ui/card";
+import { StatCard } from "@/components/dashboard/stat-card";
 import { getDashboardOverview } from "@/modules/dashboard/server/get-dashboard-overview";
 import { resolveWorkspaceIdForUser } from "@/modules/workspaces/server/context";
 import { auth } from "@/server/auth";
 
-export default async function DashboardPage() {
+type DashboardPageProps = {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+};
+
+export default async function DashboardPage({ searchParams }: DashboardPageProps) {
   const session = await auth();
 
   if (!session?.user) {
     redirect("/sign-in");
   }
 
-  const workspaceId = await resolveWorkspaceIdForUser(session.user.id, session.user.defaultWorkspaceId);
+  const resolvedSearchParams = await searchParams;
+  const preferredWorkspaceId =
+    typeof resolvedSearchParams.workspaceId === "string" ? resolvedSearchParams.workspaceId : session.user.defaultWorkspaceId;
+
+  const workspaceId = await resolveWorkspaceIdForUser(session.user.id, preferredWorkspaceId);
   if (!workspaceId) {
     redirect("/onboarding");
   }
@@ -32,66 +41,58 @@ export default async function DashboardPage() {
   ];
 
   return (
-    <main className="mx-auto w-full max-w-7xl space-y-6 px-6 py-8">
+    <main className="space-y-6">
       <header className="flex flex-col gap-2">
-        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-600">Workspace Overview</p>
-        <h1 className="text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">Finance Operating System</h1>
-        <p className="text-sm text-zinc-600 dark:text-zinc-300">
+        <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[rgb(var(--primary))]">Workspace Overview</p>
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground">Finance Operating System</h1>
+        <p className="text-sm text-muted">
           Track personal and project finances in one place, with clear budgets, trends, and actionable insights.
         </p>
       </header>
 
       <section className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
-        {stats.map((stat) => (
-          <Card key={stat.label}>
-            <p className="text-sm text-zinc-500">{stat.label}</p>
-            <p className={`mt-2 text-2xl font-semibold ${stat.tone}`}>{stat.value}</p>
-          </Card>
-        ))}
+        <StatCard label={stats[0]!.label} value={stats[0]!.value} tone="primary" subtitle="Current period" />
+        <StatCard label={stats[1]!.label} value={stats[1]!.value} tone="danger" subtitle="Current period" />
+        <StatCard label={stats[2]!.label} value={stats[2]!.value} tone="success" subtitle="Income - Expenses" />
+        <StatCard label={stats[3]!.label} value={stats[3]!.value} tone="warning" subtitle="Against active budgets" />
       </section>
 
       <section className="grid gap-4 lg:grid-cols-3">
-        <Card className="lg:col-span-2">
-          <div className="mb-3">
-            <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Monthly Trend</h2>
-            <p className="text-sm text-zinc-500">Income vs expense by month</p>
-          </div>
+        <ChartCard className="lg:col-span-2" title="Monthly Trend" description="Income vs expense by month">
           <SpendingTrendChart data={dashboard.trend} />
-        </Card>
+        </ChartCard>
 
-        <Card>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Budget Alerts</h2>
+        <ChartCard title="Budget Alerts" description="Budgets nearing their limits">
           <div className="mt-4 space-y-3">
             {dashboard.budgetAlerts.length ? (
               dashboard.budgetAlerts.map((alert) => (
                 <AlertItem key={alert.label} label={alert.label} spent={alert.spentPercent} />
               ))
             ) : (
-              <p className="text-sm text-zinc-500">No active budgets yet.</p>
+              <p className="text-sm text-muted">No active budgets yet.</p>
             )}
           </div>
-        </Card>
+        </ChartCard>
       </section>
 
       <section>
-        <Card>
-          <h2 className="text-lg font-semibold text-zinc-900 dark:text-zinc-100">Recent Transactions</h2>
+        <ChartCard title="Recent Transactions" description="Latest expense activity for this workspace">
           <div className="mt-4 space-y-3">
             {dashboard.recentTransactions.length ? (
               dashboard.recentTransactions.map((item) => (
                 <div key={item.id} className="flex items-center justify-between gap-4 text-sm">
                   <div>
-                    <p className="font-medium text-zinc-900 dark:text-zinc-100">{item.title}</p>
-                    <p className="text-zinc-500">{new Date(item.date).toLocaleDateString()}</p>
+                    <p className="font-medium text-foreground">{item.title}</p>
+                    <p className="text-muted">{new Date(item.date).toLocaleDateString()}</p>
                   </div>
-                  <p className="font-semibold text-zinc-900 dark:text-zinc-100">{formatMoney(item.amount, item.currency)}</p>
+                  <p className="font-semibold text-foreground">{formatMoney(item.amount, item.currency)}</p>
                 </div>
               ))
             ) : (
-              <p className="text-sm text-zinc-500">No transactions found.</p>
+              <p className="text-sm text-muted">No transactions found.</p>
             )}
           </div>
-        </Card>
+        </ChartCard>
       </section>
     </main>
   );
@@ -138,10 +139,10 @@ function AlertItem({ label, spent }: { label: string; spent: number }) {
   return (
     <div>
       <div className="mb-1 flex items-center justify-between text-sm">
-        <span className="text-zinc-600 dark:text-zinc-300">{label}</span>
-        <span className="font-medium text-zinc-900 dark:text-zinc-100">{spent}%</span>
+        <span className="text-muted">{label}</span>
+        <span className="font-medium text-foreground">{spent}%</span>
       </div>
-      <div className="h-2 overflow-hidden rounded-full bg-zinc-900/10 dark:bg-zinc-100/10">
+      <div className="h-2 overflow-hidden rounded-full bg-[rgb(var(--surface-2))]">
         <div className={`${spent > 90 ? "bg-rose-500" : "bg-sky-500"} ${widthClass} h-full`} />
       </div>
     </div>

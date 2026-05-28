@@ -43,7 +43,7 @@ export function SignInForm() {
   return (
     <form onSubmit={onSubmit} className="space-y-4">
       <div className="space-y-2">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300" htmlFor="email">
+        <label className="text-sm font-medium text-foreground" htmlFor="email">
           Email
         </label>
         <Input
@@ -56,7 +56,7 @@ export function SignInForm() {
         />
       </div>
       <div className="space-y-2">
-        <label className="text-sm font-medium text-zinc-700 dark:text-zinc-300" htmlFor="password">
+        <label className="text-sm font-medium text-foreground" htmlFor="password">
           Password
         </label>
         <Input
@@ -68,7 +68,7 @@ export function SignInForm() {
           required
         />
       </div>
-      {error ? <p className="text-sm text-rose-500">{error}</p> : null}
+      {error ? <p className="text-sm text-[rgb(var(--danger))]">{error}</p> : null}
       <Button className="w-full" type="submit" disabled={isLoading}>
         {isLoading ? "Signing in..." : "Sign in"}
       </Button>
