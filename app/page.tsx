@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -15,6 +16,21 @@ import {
 import { MarketingFooter } from "@/components/layout/marketing-footer";
 import { MarketingNav } from "@/components/layout/marketing-nav";
 import { FadeIn } from "@/components/ui/fade-in";
+
+export const metadata: Metadata = {
+  title: {
+    absolute: "ProjectSpend — Workspace-native Expense Tracking",
+  },
+  description:
+    "Track income and expenses, control budgets, automate recurring entries, and export decision-ready reports — all from one professional dashboard.",
+  openGraph: {
+    url: "/",
+    title: "ProjectSpend — Workspace-native Expense Tracking",
+    description:
+      "Track income and expenses, control budgets, automate recurring entries, and export decision-ready reports.",
+  },
+  alternates: { canonical: "/" },
+};
 
 // ─── Dashboard Mockup ─────────────────────────────────────────────────────────
 

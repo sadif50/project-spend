@@ -1,9 +1,29 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Check, HelpCircle, Zap } from "lucide-react";
 
 import { MarketingFooter } from "@/components/layout/marketing-footer";
 import { MarketingNav } from "@/components/layout/marketing-nav";
 import { FadeIn } from "@/components/ui/fade-in";
+
+export const metadata: Metadata = {
+  title: "Pricing",
+  description:
+    "ProjectSpend is free to start. Compare Starter, Growth, and Enterprise plans and choose the right fit for your team.",
+  keywords: [
+    "ProjectSpend pricing",
+    "expense tracker free plan",
+    "budget management pricing",
+    "finance dashboard plans",
+  ],
+  openGraph: {
+    url: "/pricing",
+    title: "Pricing | ProjectSpend",
+    description:
+      "Free to start. Compare Starter, Growth, and Enterprise plans for your team.",
+  },
+  alternates: { canonical: "/pricing" },
+};
 
 const plans = [
   {

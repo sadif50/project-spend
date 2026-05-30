@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -14,6 +15,26 @@ import {
 import { MarketingFooter } from "@/components/layout/marketing-footer";
 import { MarketingNav } from "@/components/layout/marketing-nav";
 import { FadeIn } from "@/components/ui/fade-in";
+
+export const metadata: Metadata = {
+  title: "Features",
+  description:
+    "Explore ProjectSpend’s full feature set — multi-workspace architecture, project budgets, recurring automation, advanced analytics, and audit-ready CSV/PDF exports.",
+  keywords: [
+    "expense tracking features",
+    "project budget management",
+    "recurring expense automation",
+    "financial analytics",
+    "spend management tools",
+  ],
+  openGraph: {
+    url: "/features",
+    title: "Features | ProjectSpend",
+    description:
+      "Multi-workspace architecture, project budgets, recurring automation, advanced analytics, and one-click exports.",
+  },
+  alternates: { canonical: "/features" },
+};
 
 const features = [
   {

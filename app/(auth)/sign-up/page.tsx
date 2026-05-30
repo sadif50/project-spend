@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
 
 import { SignUpForm } from "@/components/auth/sign-up-form";
+
+export const metadata: Metadata = {
+  title: "Sign Up",
+  description: "Create your free ProjectSpend account and have your first workspace running in minutes.",
+  robots: { index: false, follow: false },
+};
 
 export default function SignUpPage() {
   return (

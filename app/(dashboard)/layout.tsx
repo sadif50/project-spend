@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import type { ReactNode } from "react";
 
@@ -5,6 +6,10 @@ import { AppShell } from "@/components/layout/app-shell";
 import { prisma } from "@/database/prisma";
 import { resolveWorkspaceIdForUser } from "@/modules/workspaces/server/context";
 import { auth } from "@/server/auth";
+
+export const metadata: Metadata = {
+  robots: { index: false, follow: false },
+};
 
 type DashboardGroupLayoutProps = {
   children: ReactNode;
