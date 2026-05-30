@@ -13,6 +13,7 @@ import {
 
 import { MarketingFooter } from "@/components/layout/marketing-footer";
 import { MarketingNav } from "@/components/layout/marketing-nav";
+import { FadeIn } from "@/components/ui/fade-in";
 
 const features = [
   {
@@ -58,6 +59,7 @@ export default function FeaturesPage() {
     <>
       <MarketingNav />
       <main className="mx-auto w-full max-w-7xl px-6 py-16">
+        <FadeIn>
         <header className="max-w-3xl">
           <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--primary))]">Platform Features</p>
           <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -82,11 +84,13 @@ export default function FeaturesPage() {
             </Link>
           </div>
         </header>
+        </FadeIn>
 
         <section className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-          {features.map(({ icon: Icon, title, description, bullets }) => (
-            <div
+          {features.map(({ icon: Icon, title, description, bullets }, i) => (
+            <FadeIn
               key={title}
+              delay={i * 0.08}
               className="flex flex-col rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))] p-7 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-elevated)]"
             >
               <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-[rgb(var(--primary)/0.1)] text-[rgb(var(--primary))]">
@@ -102,12 +106,12 @@ export default function FeaturesPage() {
                   </li>
                 ))}
               </ul>
-            </div>
+            </FadeIn>
           ))}
         </section>
 
         {/* CTA strip */}
-        <div className="mt-16 flex flex-col items-center gap-3 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))] px-8 py-12 text-center shadow-[var(--shadow-card)]">
+        <FadeIn className="mt-16 flex flex-col items-center gap-3 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))] px-8 py-12 text-center shadow-[var(--shadow-card)]">
           <LayoutDashboard className="h-8 w-8 text-[rgb(var(--primary))]" />
           <h2 className="font-display text-2xl font-semibold text-foreground">Ready to get started?</h2>
           <p className="max-w-md text-sm text-muted">Create your free account and have your first workspace running in under two minutes.</p>
@@ -118,7 +122,7 @@ export default function FeaturesPage() {
             Create free account
             <ArrowRight className="h-4 w-4" />
           </Link>
-        </div>
+        </FadeIn>
       </main>
       <MarketingFooter />
     </>

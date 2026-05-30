@@ -3,6 +3,7 @@ import { ArrowRight, Check, HelpCircle, Zap } from "lucide-react";
 
 import { MarketingFooter } from "@/components/layout/marketing-footer";
 import { MarketingNav } from "@/components/layout/marketing-nav";
+import { FadeIn } from "@/components/ui/fade-in";
 
 const plans = [
   {
@@ -70,6 +71,7 @@ export default function PricingPage() {
     <>
       <MarketingNav />
       <main className="mx-auto w-full max-w-7xl px-6 py-16">
+      <FadeIn>
       <header className="max-w-3xl">
         <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--primary))]">Pricing</p>
         <h1 className="mt-3 font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl">
@@ -79,12 +81,14 @@ export default function PricingPage() {
           Start free, then upgrade as your team and complexity grows. Every plan includes all core features.
         </p>
       </header>
+      </FadeIn>
 
       {/* Plans */}
       <section className="mt-12 grid gap-5 lg:grid-cols-3">
-        {plans.map((plan) => (
-          <div
+        {plans.map((plan, i) => (
+          <FadeIn
             key={plan.name}
+            delay={i * 0.1}
             className={`relative flex flex-col rounded-2xl border p-8 shadow-[var(--shadow-card)] ${
               plan.highlight
                 ? "border-[rgb(var(--primary)/0.5)] bg-[rgb(var(--primary)/0.04)]"
@@ -124,28 +128,30 @@ export default function PricingPage() {
               {plan.cta}
               <ArrowRight className="h-4 w-4" />
             </Link>
-          </div>
+          </FadeIn>
         ))}
       </section>
 
       {/* FAQ */}
       <section className="mt-20">
+        <FadeIn>
         <h2 className="font-display text-2xl font-semibold text-foreground">Frequently asked questions</h2>
+        </FadeIn>
         <dl className="mt-8 grid gap-5 sm:grid-cols-2">
-          {faqs.map(({ q, a }) => (
-            <div key={q} className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))] p-6">
+          {faqs.map(({ q, a }, i) => (
+            <FadeIn key={q} delay={i * 0.08} className="rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))] p-6">
               <dt className="flex items-start gap-2 text-sm font-semibold text-foreground">
                 <HelpCircle className="mt-0.5 h-4 w-4 shrink-0 text-[rgb(var(--primary))]" />
                 {q}
               </dt>
               <dd className="mt-2 pl-6 text-sm leading-6 text-muted">{a}</dd>
-            </div>
+            </FadeIn>
           ))}
         </dl>
       </section>
 
       {/* Bottom CTA */}
-      <div className="mt-16 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))] px-8 py-8">
+      <FadeIn className="mt-16 flex flex-wrap items-center justify-between gap-6 rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))] px-8 py-8">
         <div>
           <h2 className="font-display text-xl font-semibold text-foreground">Still have questions?</h2>
           <p className="mt-1 text-sm text-muted">Compare all features or start free — no card required.</p>
@@ -165,7 +171,7 @@ export default function PricingPage() {
             See all features
           </Link>
         </div>
-      </div>
+      </FadeIn>
       </main>
       <MarketingFooter />
     </>

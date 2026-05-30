@@ -14,6 +14,7 @@ import {
 
 import { MarketingFooter } from "@/components/layout/marketing-footer";
 import { MarketingNav } from "@/components/layout/marketing-nav";
+import { FadeIn } from "@/components/ui/fade-in";
 
 // ─── Dashboard Mockup ─────────────────────────────────────────────────────────
 
@@ -189,11 +190,14 @@ export default function Home() {
           <div className="relative mx-auto max-w-7xl px-6 pb-20 pt-20 lg:pt-28">
             <div className="flex flex-col items-center text-center">
               {/* Badge */}
+              <FadeIn>
               <span className="mb-5 inline-flex items-center gap-1.5 rounded-full border border-[rgb(var(--primary)/0.3)] bg-[rgb(var(--primary)/0.08)] px-3 py-1 text-xs font-semibold text-[rgb(var(--primary))]">
                 <Zap className="h-3 w-3" />
                 Workspace-native expense tracking
               </span>
+              </FadeIn>
 
+              <FadeIn delay={0.1}>
               <h1 className="max-w-4xl font-display text-4xl font-semibold tracking-tight text-foreground sm:text-5xl lg:text-[3.5rem] lg:leading-[1.15]">
                 Financial clarity for{" "}
                 <span
@@ -209,11 +213,15 @@ export default function Home() {
                 </span>{" "}
                 and every team.
               </h1>
+              </FadeIn>
 
+              <FadeIn delay={0.2}>
               <p className="mt-5 max-w-2xl text-base leading-7 text-muted">
                 Track income and expenses, control budgets, automate recurring entries, and export decision-ready reports — all from one professional dashboard.
               </p>
+              </FadeIn>
 
+              <FadeIn delay={0.3}>
               <div className="mt-8 flex flex-wrap justify-center gap-3">
                 <Link
                   href="/sign-up"
@@ -231,12 +239,13 @@ export default function Home() {
               </div>
 
               <p className="mt-4 text-xs text-muted">No credit card required · Cancel anytime</p>
+              </FadeIn>
             </div>
 
             {/* Dashboard mockup */}
-            <div className="mx-auto mt-14 max-w-4xl">
+            <FadeIn delay={0.45} className="mx-auto mt-14 max-w-4xl">
               <DashboardMockup />
-            </div>
+            </FadeIn>
           </div>
         </section>
 
@@ -248,17 +257,18 @@ export default function Home() {
               { value: "50k+", label: "Expenses tracked" },
               { value: "12+", label: "Currency formats" },
               { value: "99.9%", label: "Uptime SLA" },
-            ].map((s) => (
-              <div key={s.label} className="px-6 text-center first:pl-0 last:pr-0">
+            ].map((s, i) => (
+              <FadeIn key={s.label} delay={i * 0.1} className="px-6 text-center first:pl-0 last:pr-0">
                 <p className="font-display text-3xl font-semibold text-foreground">{s.value}</p>
                 <p className="mt-1 text-sm text-muted">{s.label}</p>
-              </div>
+              </FadeIn>
             ))}
           </div>
         </section>
 
         {/* ── Features ── */}
         <section className="mx-auto max-w-7xl px-6 py-20">
+          <FadeIn>
           <header className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--primary))]">Platform Features</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
@@ -268,11 +278,11 @@ export default function Home() {
               Built with production-grade architecture — workspace isolation, smart caching, and audit-ready exports from day one.
             </p>
           </header>
+          </FadeIn>
 
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, desc }) => (
-              <div
-                key={title}
+            {features.map(({ icon: Icon, title, desc }, i) => (
+              <FadeIn key={title} delay={i * 0.08}
                 className="group rounded-2xl border border-[rgb(var(--border))] bg-[rgb(var(--surface))] p-6 shadow-[var(--shadow-card)] transition-shadow hover:shadow-[var(--shadow-elevated)]"
               >
                 <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-[rgb(var(--primary)/0.1)] text-[rgb(var(--primary))]">
@@ -280,7 +290,7 @@ export default function Home() {
                 </span>
                 <h3 className="mt-4 text-base font-semibold text-foreground">{title}</h3>
                 <p className="mt-1.5 text-sm leading-6 text-muted">{desc}</p>
-              </div>
+              </FadeIn>
             ))}
           </div>
         </section>
@@ -288,16 +298,18 @@ export default function Home() {
         {/* ── How it works ── */}
         <section className="border-y border-[rgb(var(--border))] bg-[rgb(var(--surface))]">
           <div className="mx-auto max-w-7xl px-6 py-20">
+            <FadeIn>
             <header className="max-w-2xl">
               <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--primary))]">How it works</p>
               <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
                 Up and running in minutes
               </h2>
             </header>
+            </FadeIn>
 
             <div className="mt-12 grid gap-8 sm:grid-cols-3">
               {steps.map((step, i) => (
-                <div key={step.n} className="relative">
+                <FadeIn key={step.n} delay={i * 0.12} className="relative">
                   {i < steps.length - 1 && (
                     <div
                       aria-hidden
@@ -307,7 +319,7 @@ export default function Home() {
                   <span className="font-display text-5xl font-semibold text-[rgb(var(--primary)/0.18)]">{step.n}</span>
                   <h3 className="mt-2 text-base font-semibold text-foreground">{step.title}</h3>
                   <p className="mt-1.5 text-sm leading-6 text-muted">{step.desc}</p>
-                </div>
+                </FadeIn>
               ))}
             </div>
           </div>
@@ -315,6 +327,7 @@ export default function Home() {
 
         {/* ── Pricing ── */}
         <section className="mx-auto max-w-7xl px-6 py-20">
+          <FadeIn>
           <header className="max-w-2xl">
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-[rgb(var(--primary))]">Pricing</p>
             <h2 className="mt-3 font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
@@ -322,11 +335,13 @@ export default function Home() {
             </h2>
             <p className="mt-3 text-base text-muted">Start free. Upgrade when your team and workflow grows.</p>
           </header>
+          </FadeIn>
 
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
-            {plans.map((plan) => (
-              <div
+            {plans.map((plan, i) => (
+              <FadeIn
                 key={plan.name}
+                delay={i * 0.1}
                 className={`relative flex flex-col rounded-2xl border p-8 shadow-[var(--shadow-card)] ${
                   plan.highlight
                     ? "border-[rgb(var(--primary)/0.5)] bg-[rgb(var(--primary)/0.04)]"
@@ -364,7 +379,7 @@ export default function Home() {
                 >
                   {plan.cta}
                 </Link>
-              </div>
+              </FadeIn>
             ))}
           </div>
         </section>
@@ -378,6 +393,7 @@ export default function Home() {
           }}
         >
           <div className="mx-auto max-w-7xl px-6 py-20 text-center">
+            <FadeIn>
             <TrendingUp className="mx-auto mb-5 h-10 w-10 text-[rgb(var(--primary))]" />
             <h2 className="font-display text-3xl font-semibold tracking-tight text-foreground sm:text-4xl">
               Ready to take control of your finances?
@@ -385,6 +401,8 @@ export default function Home() {
             <p className="mx-auto mt-4 max-w-xl text-base text-muted">
               Join hundreds of teams who trust ProjectSpend to track, report, and control their spend operations.
             </p>
+            </FadeIn>
+            <FadeIn delay={0.15}>
             <div className="mt-8 flex flex-wrap justify-center gap-3">
               <Link
                 href="/sign-up"
@@ -400,6 +418,7 @@ export default function Home() {
                 View pricing
               </Link>
             </div>
+            </FadeIn>
           </div>
         </section>
       </main>
